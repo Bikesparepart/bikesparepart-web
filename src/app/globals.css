@@ -1,0 +1,561 @@
+@import "tailwindcss";
+
+/* Dark mode follows the `dark` class set by next-themes (light, dark or system). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * bikesparepart brand palette (2026-12-18, "Canary on Black"): Canary Yellow
+ * #FFD60A on Ink Black #0A0A0B, warm-neutral greys, white cards. Same semantic
+ * tokens as the mobile app's AppPalette. Components use these tokens, never raw
+ * hex. Yellow stays sparing (primary actions, highlights on black) so it reads
+ * as premium rather than loud.
+ */
+:root {
+  --background: #f4f4f2;
+  --surface: #ffffff;
+  --elevated: #ffffff;
+  --muted: #f6f6f4;
+  --foreground: #0a0a0b;
+  --foreground-muted: #57575e;
+  --hint: #8c8c93;
+  --border: #e5e5e1;
+
+  /* Filled brand actions. Ink on canary is 14:1; white would be only 1.5:1. */
+  --brand: #ffd60a;
+  --on-brand: #0a0a0b;
+  /* Deep gold for brand TEXT on light surfaces (canary itself is 1.5:1 on white; this is 6.3:1). */
+  --brand-text: #7a5c00;
+  --brand-tint: #fff5c2;
+
+  --header: #0a0a0b;
+  --on-header: #ffffff;
+  --on-header-muted: #a1a1a8;
+  --inverse: #0a0a0b;
+  --on-inverse: #ffffff;
+  --on-inverse-muted: #a1a1a8;
+
+  --success: #166534;
+  --success-tint: #e3f4e8;
+  --danger: #c62828;
+  --danger-tint: #fbeae8;
+  /* Amber-orange, so "low stock" never reads as the brand yellow. */
+  --warning: #9a4a06;
+  --warning-tint: #fef0e1;
+  --neutral: #3f3f46;
+  --neutral-tint: #eeeeec;
+  --disabled: #d4d4d8;
+
+  --shadow-card: 0 1px 2px rgb(10 10 11 / 0.05), 0 2px 10px rgb(10 10 11 / 0.05);
+  --shadow-raised: 0 10px 30px rgb(10 10 11 / 0.12);
+  color-scheme: light;
+}
+
+.dark {
+  --background: #0a0a0b;
+  --surface: #141416;
+  --elevated: #1c1c1f;
+  --muted: #1c1c1f;
+  --foreground: #f5f5f4;
+  --foreground-muted: #a8a8af;
+  --hint: #75757c;
+  --border: #27272b;
+
+  --brand: #ffd60a;
+  --on-brand: #0a0a0b;
+  --brand-text: #ffd60a;
+  --brand-tint: #2a240a;
+
+  --header: #111113;
+  --on-header: #f5f5f4;
+  --on-header-muted: #a8a8af;
+  --inverse: #000000;
+  --on-inverse: #ffffff;
+  --on-inverse-muted: #a8a8af;
+
+  --success: #4ade80;
+  --success-tint: #13291b;
+  --danger: #f87171;
+  --danger-tint: #3a1c1c;
+  --warning: #fdba74;
+  --warning-tint: #3a2512;
+  --neutral: #d4d4d8;
+  --neutral-tint: #26262a;
+  --disabled: #3f3f46;
+
+  --shadow-card: none;
+  --shadow-raised: 0 10px 30px rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-elevated: var(--elevated);
+  --color-muted: var(--muted);
+  --color-foreground: var(--foreground);
+  --color-foreground-muted: var(--foreground-muted);
+  --color-hint: var(--hint);
+  --color-border: var(--border);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-brand-text: var(--brand-text);
+  --color-brand-tint: var(--brand-tint);
+  --color-header: var(--header);
+  --color-on-header: var(--on-header);
+  --color-on-header-muted: var(--on-header-muted);
+  --color-inverse: var(--inverse);
+  --color-on-inverse: var(--on-inverse);
+  --color-on-inverse-muted: var(--on-inverse-muted);
+  --color-success: var(--success);
+  --color-success-tint: var(--success-tint);
+  --color-danger: var(--danger);
+  --color-danger-tint: var(--danger-tint);
+  --color-warning: var(--warning);
+  --color-warning-tint: var(--warning-tint);
+  --color-neutral: var(--neutral);
+  --color-neutral-tint: var(--neutral-tint);
+  --color-disabled: var(--disabled);
+  --color-canary: #ffd60a;
+  --color-ink: #0a0a0b;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: var(--font-archivo), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  --shadow-card: var(--shadow-card);
+  --shadow-raised: var(--shadow-raised);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+  }
+  *,
+  ::after,
+  ::before {
+    border-color: var(--border);
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+}
+
+/* Phosphor duotone icons: the second layer is painted canary, as in the app. */
+.icon-duo [opacity="0.2"] {
+  fill: var(--brand);
+  opacity: 0.45;
+}
+
+/* Part numbers: tabular, slightly tracked. */
+.part-number {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A faint warm glow from the top right, so large black panels never look flat (as in the app). */
+.brand-glow {
+  background-image: radial-gradient(70% 130% at 100% -25%, rgb(255 214 10 / 0.11), transparent 62%);
+}
+
+/*
+ * Product image well: a soft studio sweep (spotlight from above, darker at the
+ * edges) so renders and photos read as one shoot. Dark mode uses a graphite studio.
+ */
+.studio-well {
+  background:
+    radial-gradient(120% 85% at 50% 22%, #ffffff 0%, #f4f4f2 52%, #e6e6e2 100%);
+  box-shadow: inset 0 0 0 1px rgb(10 10 11 / 0.05);
+}
+.dark .studio-well {
+  background:
+    radial-gradient(120% 85% at 50% 22%, #3a3a40 0%, #26262a 52%, #17171a 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
+}
+
+.eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.shimmer {
+  background: linear-gradient(90deg, var(--muted) 25%, var(--border) 37%, var(--muted) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+
+@keyframes highlight-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(255 214 10 / 0.6);
+  }
+  100% {
+    box-shadow: 0 0 0 12px rgb(255 214 10 / 0);
+  }
+}
+.highlight-pulse {
+  animation: highlight-pulse 1s ease-out 2;
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Opening animation (components/brand/brand-intro.tsx), same timeline as the
+ * mobile app (ms): blueprint frame 0-500; part outlines draw on 150-1670 with
+ * callouts popping in 900-1850; the diagram holds, callouts clear at 2150;
+ * parts assemble while the diagram zooms to logo size 2300-3200; the solid
+ * mark appears 2950-3350, pulses and gets a light sweep; wordmark 3350,
+ * tagline 3550; fade out at 4400.
+ */
+.brand-intro {
+  --bi-out: cubic-bezier(0.33, 1, 0.68, 1);
+  --bi-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --bi-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* Blueprint size relative to the final logo (fits the screen width). */
+  --bi-s0: 2.3;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #0a0a0b;
+  cursor: pointer;
+  animation: bi-out 0.45s ease-in 4.4s forwards;
+}
+@media (max-width: 639px) {
+  .brand-intro { --bi-s0: 1.3; }
+}
+html[data-intro-skip] .brand-intro {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-intro {
+    display: none;
+  }
+}
+.bi-lockup {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.bi-glow {
+  position: absolute;
+  top: 72px;
+  left: 50%;
+  width: 440px;
+  height: 440px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 214 10 / 0.17), transparent);
+  pointer-events: none;
+  animation: bi-glow 4.1s ease-out both;
+}
+.bi-mark {
+  position: relative;
+  width: 174px;
+  height: 144px;
+  overflow: visible;
+}
+/* Starts as a large diagram centred on screen, ends as the logo. */
+.bi-zoom {
+  transform-origin: 70px 58px;
+  animation: bi-zoom 0.9s var(--bi-in-out) 2.3s both;
+}
+.bi-blueprint { animation: bi-fade-out 0.35s ease 3s both; }
+.bi-frame { animation: bi-frame 2.45s ease both; }
+.bi-part { animation: bi-assemble 0.9s var(--bi-in-out) 2.3s both; }
+.bi-part .bp-line,
+.bi-part .bp-accent {
+  stroke-dasharray: 1 2;
+  animation: bi-draw 0.75s var(--bi-out) both;
+  animation-delay: calc(0.15s + var(--i) * 0.11s);
+}
+.bi-part .bp-tyre {
+  animation:
+    bp-spin 12s linear infinite,
+    bi-fade-in 0.6s ease calc(0.15s + var(--i) * 0.11s) both;
+}
+.bi-part .bp-callout {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    bi-pop 0.35s var(--bi-back) calc(0.9s + var(--c) * 0.12s) both,
+    bi-fade-out 0.25s ease 2.15s forwards;
+}
+.bi-solid { animation: bi-fade-in 0.4s ease 2.95s both; }
+.bi-pulse {
+  transform-origin: 70px 60px;
+  animation: bi-pulse 0.35s ease-in-out 3.25s both;
+}
+.bi-shine { animation: bi-shine 0.65s ease-in-out 3.3s both; }
+.bi-wordmark {
+  position: relative;
+  margin-top: 24px;
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  animation: bi-rise 0.55s var(--bi-out) 3.35s both;
+}
+.bi-tagline {
+  position: relative;
+  margin-top: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #a1a1a8;
+  animation: bi-track 0.55s var(--bi-out) 3.55s both;
+}
+@keyframes bi-out { to { opacity: 0; visibility: hidden; } }
+@keyframes bi-glow {
+  0% { opacity: 0; }
+  24% { opacity: 0.8; }
+  77% { opacity: 0.7; }
+  85% { opacity: 1; }
+  100% { opacity: 0.7; }
+}
+/* The diagram is centred on the screen; the logo sits above the wordmark. */
+@keyframes bi-zoom { from { transform: translateY(35px) scale(var(--bi-s0)); } }
+@keyframes bi-frame {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes bi-assemble { from { transform: translate(var(--dx), var(--dy)); } }
+@keyframes bi-draw {
+  from { stroke-dashoffset: 1; opacity: 0; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+@keyframes bi-fade-in { from { opacity: 0; } }
+@keyframes bi-fade-out { to { opacity: 0; } }
+@keyframes bi-pop { from { transform: scale(0); opacity: 0; } }
+@keyframes bi-pulse { 50% { transform: scale(1.035); } }
+@keyframes bi-shine {
+  from { transform: translateX(-60px); }
+  to { transform: translateX(200px); }
+}
+@keyframes bi-rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes bi-track { from { opacity: 0; letter-spacing: 0.6em; } }
+
+/*
+ * Animated home-hero backdrop (components/brand/hero-backdrop.tsx). Only
+ * transforms and opacity are animated, so it stays on the compositor.
+ */
+.hero-fx {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hfx-aurora {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+}
+.hfx-aurora-1 {
+  top: -45%;
+  right: 2%;
+  width: 640px;
+  height: 640px;
+  background: radial-gradient(closest-side, rgb(255 214 10 / 0.15), transparent);
+  animation: hfx-drift-1 16s ease-in-out infinite alternate;
+}
+.hfx-aurora-2 {
+  right: 34%;
+  bottom: -55%;
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(closest-side, rgb(255 168 0 / 0.09), transparent);
+  animation: hfx-drift-2 22s ease-in-out infinite alternate;
+}
+@keyframes hfx-drift-1 { to { transform: translate(-140px, 70px) scale(1.15); } }
+@keyframes hfx-drift-2 { to { transform: translate(180px, -50px) scale(0.9); } }
+
+/* Road grid: a tilted plane whose lines roll towards the viewer. */
+.hfx-floor {
+  position: absolute;
+  inset: 55% 0 0;
+  perspective: 360px;
+  perspective-origin: 62% 0%;
+  /* Fades in below the horizon and towards the right, away from the copy. */
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 55%),
+    linear-gradient(to right, rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.45) 35%, #000 70%);
+  mask-composite: intersect;
+}
+.hfx-floor-plane {
+  position: absolute;
+  bottom: 0;
+  left: -60%;
+  width: 220%;
+  height: 1800px;
+  transform-origin: 50% 100%;
+  background-image:
+    linear-gradient(rgb(255 214 10 / 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 214 10 / 0.1) 1px, transparent 1px);
+  background-size: 64px 64px;
+  animation: hfx-road 2.2s linear infinite;
+}
+@keyframes hfx-road {
+  from { transform: rotateX(76deg) translateY(-64px); }
+  to { transform: rotateX(76deg) translateY(0); }
+}
+
+.hfx-streak {
+  position: absolute;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(255 214 10 / 0.6), transparent);
+  opacity: 0;
+  animation: hfx-streak var(--hfx-dur, 9s) cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes hfx-streak {
+  0% { transform: translateX(-30vw); opacity: 0; }
+  4% { opacity: 1; }
+  24% { opacity: 0.8; }
+  30% { transform: translateX(110vw); opacity: 0; }
+  100% { transform: translateX(110vw); opacity: 0; }
+}
+
+/* Exploded parts diagram, wide screens only (it sits right of the headline). */
+.hfx-diagram {
+  position: absolute;
+  /* Centred in the part of the hero the overlapping cards leave visible. */
+  top: calc(50% - 1.75rem);
+  right: max(1.5rem, calc(50% - 40rem + 1.5rem));
+  display: none;
+  width: clamp(340px, 29vw, 520px);
+  overflow: visible;
+  translate: 0 -50%;
+}
+@media (min-width: 1024px) {
+  .hfx-diagram { display: block; opacity: 0.5; }
+}
+@media (min-width: 1280px) {
+  .hfx-diagram { opacity: 1; }
+}
+.hfx-float { animation: hfx-float 7s ease-in-out infinite alternate; }
+@keyframes hfx-float { to { transform: translateY(-5px); } }
+.hfx-part {
+  animation: hfx-explode 9s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.15s);
+}
+@keyframes hfx-explode {
+  0%, 100% { transform: translate(var(--dx), var(--dy)); }
+  50% { transform: translate(calc(var(--dx) * 0.2), calc(var(--dy) * 0.2)); }
+}
+.bp-line,
+.bp-accent {
+  fill: none;
+  stroke-width: 0.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bp-line { stroke: rgb(255 255 255 / 0.42); }
+.bp-accent { stroke: rgb(255 214 10 / 0.85); }
+.bp-fill { fill: rgb(255 255 255 / 0.03); }
+.bp-fill-accent { fill: rgb(255 214 10 / 0.1); }
+.bp-tyre {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.5);
+  stroke-width: 1.6;
+  stroke-dasharray: 2.2 1.6;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bp-spin 12s linear infinite;
+}
+@keyframes bp-spin { to { transform: rotate(360deg); } }
+.bp-callout line {
+  stroke: rgb(255 214 10 / 0.55);
+  stroke-width: 0.3;
+  stroke-dasharray: 1 0.8;
+}
+.bp-callout circle {
+  fill: #0a0a0b;
+  stroke: rgb(255 214 10 / 0.8);
+  stroke-width: 0.4;
+}
+.bp-callout .bp-callout-dot { fill: #ffd60a; stroke: none; }
+.bp-callout text {
+  fill: #ffd60a;
+  font-family: var(--font-display), sans-serif;
+  font-size: 4.6px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.bp-frame path {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.25);
+  stroke-width: 0.4;
+}
+.bp-frame text {
+  fill: rgb(255 255 255 / 0.35);
+  font-family: var(--font-mono, ui-monospace), monospace;
+  font-size: 3.6px;
+  letter-spacing: 0.12em;
+}
+.hfx-scan {
+  opacity: 0.45;
+  animation: hfx-scan 6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes hfx-scan {
+  0% { transform: translateX(-30px); opacity: 0; }
+  10% { opacity: 0.45; }
+  60% { opacity: 0.45; }
+  70% { transform: translateX(172px); opacity: 0; }
+  100% { transform: translateX(172px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-fx,
+  .hero-fx * {
+    animation: none !important;
+  }
+}
