@@ -8,14 +8,16 @@ import { ACCESS_COOKIE, forwardedHeaders, isTrustedMutation } from '@/lib/sessio
  * the access token is attached from the httpOnly cookie when present, and the
  * API stays the sole authority on what each request may do.
  */
-const ALLOWED_ROOTS = new Set(['brands', 'models', 'assemblies', 'parts', 'fitment', 'promotions', 'garage', 'cart', 'orders', 'users', 'payments']);
+const ALLOWED_ROOTS = new Set(['brands', 'models', 'assemblies', 'parts', 'fitment', 'promotions', 'garage', 'cart', 'orders', 'users', 'payments', 'locations']);
 /** Under /payments only the public checkout config belongs to the storefront; the webhook is Razorpay's. */
 const isAllowedPaymentsPath = (path: string[]) => path[0] !== 'payments' || (path.length === 2 && path[1] === 'config');
+/** Under /locations only the PIN code lookup used to prefill addresses. */
+const isAllowedLocationsPath = (path: string[]) => path[0] !== 'locations' || (path.length === 3 && path[1] === 'pincodes');
 const SAFE_SEGMENT = /^[A-Za-z0-9._~-]+$/;
 
 async function forward(request: NextRequest, ctx: RouteContext<'/api/backend/[...path]'>) {
   const { path } = await ctx.params;
-  if (!path.length || !ALLOWED_ROOTS.has(path[0]!) || !isAllowedPaymentsPath(path) || path.some((segment) => !SAFE_SEGMENT.test(segment) || segment === '..' || segment === '.')) {
+  if (!path.length || !ALLOWED_ROOTS.has(path[0]!) || !isAllowedPaymentsPath(path) || !isAllowedLocationsPath(path) || path.some((segment) => !SAFE_SEGMENT.test(segment) || segment === '..' || segment === '.')) {
     return NextResponse.json({ message: 'Not found' }, { status: 404 });
   }
   if (request.method !== 'GET' && !isTrustedMutation(request)) {

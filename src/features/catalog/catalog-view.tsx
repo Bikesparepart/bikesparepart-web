@@ -1,12 +1,14 @@
 'use client';
 
-import { MagnifyingGlass, MagnifyingGlassMinus, Motorcycle, SortAscending, X } from '@phosphor-icons/react/ssr';
+import { ArrowRight, MagnifyingGlass, MagnifyingGlassMinus, Motorcycle, SortAscending, X } from '@phosphor-icons/react/ssr';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { categoryIcon } from '@/components/catalog/assembly-grid';
 import { BrandBadge } from '@/components/catalog/brand-badge';
+import { CatalogueLink } from '@/components/catalog/catalogue-link';
 import { PartCard, PartCardSkeleton } from '@/components/catalog/part-card';
-import { PlateDiagram } from '@/components/catalog/plate-diagram';
+import { figLabelOf, PlateDiagram } from '@/components/catalog/plate-diagram';
 import { VehiclePickerDialog } from '@/components/catalog/vehicle-picker';
 import { PageContainer } from '@/components/shell/page-container';
 import { Button, Spinner } from '@/components/ui/button';
@@ -16,7 +18,7 @@ import { AppIcon } from '@/components/ui/icon';
 import { useAssemblies, useBrands, useModel, usePartsInfinite, usePlates } from '@/hooks/use-catalog';
 import { useVehicle } from '@/hooks/use-vehicle';
 import { errorMessage } from '@/lib/api';
-import { catalogHref, parseCatalogQuery, partHref, PART_SORTS, type CatalogQuery, type PartSort, type QualityFilter, type VehicleFilter } from '@/lib/catalog';
+import { catalogHref, catalogueHref, parseCatalogQuery, partHref, plateHref, PART_SORTS, type CatalogQuery, type PartSort, type QualityFilter, type VehicleFilter } from '@/lib/catalog';
 import { SEARCH_DEBOUNCE_MS } from '@/lib/constants';
 import { formatCc, plural } from '@/lib/format';
 import type { PlateCallout } from '@/lib/types';
@@ -47,9 +49,11 @@ export function CatalogView() {
     if (urlHasVehicle) router.replace(catalogHref({ ...urlQuery, vehicle: globalVehicle.filter, plateNo: undefined }), { scroll: false });
   }, [globalVehicle.filter, router, urlHasVehicle, urlQuery]);
 
-  const parts = usePartsInfinite(query);
   const assemblies = useAssemblies(query.vehicle);
   const plates = usePlates(query.categoryId, query.vehicle);
+  // Catalogue plates pick the diagram only: their parts keep their own plate numbers.
+  const cataloguePlates = Boolean(plates.data?.[0]?.id);
+  const parts = usePartsInfinite(cataloguePlates ? { ...query, plateNo: undefined } : query);
   const items = useMemo(() => parts.data?.pages.flatMap((page) => page.data) ?? [], [parts.data]);
   const total = parts.data?.pages[0]?.meta.total ?? 0;
   const category = assemblies.data?.find((a) => a.id === query.categoryId);
@@ -95,12 +99,14 @@ export function CatalogView() {
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
-        {/* Filters */}
-        <aside className="hidden lg:block" aria-label="Filters">
-          <div className="sticky top-20 grid gap-5">
+      <div className="grid gap-6 lg:grid-cols-[288px_minmax(0,1fr)]">
+        {/* Filters. grid-cols-1 (minmax(0,1fr)) keeps the sidebar inside its
+            track: an implicit grid column would grow to fit long labels and
+            spill over the results. Labels wrap so names stay readable. */}
+        <aside className="hidden min-w-0 lg:block" aria-label="Filters">
+          <div className="sticky top-20 grid grid-cols-1 gap-5">
             <FilterGroup title="Assembly">
-              <ul className="grid gap-0.5">
+              <ul className="grid grid-cols-1 gap-0.5">
                 <li>
                   <AssemblyLink active={!query.categoryId} onClick={() => navigate({ categoryId: undefined, plateNo: undefined, title: undefined })} label="All assemblies" />
                 </li>
@@ -166,18 +172,36 @@ export function CatalogView() {
                   All plates
                 </Chip>
                 {plates.data.map((p) => (
-                  <Chip key={p.plateNo} active={p.plateNo === query.plateNo} onClick={() => navigate({ plateNo: p.plateNo })}>
+                  <Chip key={p.id ?? p.plateNo} active={p.plateNo === query.plateNo} onClick={() => navigate({ plateNo: p.plateNo })}>
                     {p.plateNo} · {p.plateTitle}
                   </Chip>
                 ))}
               </div>
               <div className="mt-3 grid gap-4 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
                 <div>
-                  <p className="mb-2 text-sm font-bold">
-                    Plate {activePlate.plateNo}: {activePlate.plateTitle}
+                  <div className="mb-2 flex items-center justify-between gap-3">
+                    <p className="min-w-0 truncate text-sm font-bold">
+                      Plate {activePlate.plateNo}: {activePlate.plateTitle}
+                    </p>
+                    {activePlate.id ? (
+                      <Link href={plateHref(activePlate.id)} className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-brand-text hover:underline">
+                        Full plate <AppIcon icon={ArrowRight} weight="bold" className="size-4" />
+                      </Link>
+                    ) : null}
+                  </div>
+                  <PlateDiagram
+                    plate={activePlate}
+                    selectedFig={selected && activePlate.callouts.some((c) => c.partId === selected.partId) ? figLabelOf(selected) : null}
+                    onCalloutClick={onCallout}
+                  />
+                  <p className="mt-2 text-xs text-foreground-muted">
+                    {activePlate.diagramUrl ? 'Tap a number to highlight the matching part. Ctrl + scroll or pinch to zoom.' : 'Pick a part to highlight it below.'}
                   </p>
-                  <PlateDiagram plate={activePlate} selectedFigNo={activePlate.callouts.some((c) => c.partId === selected?.partId) ? selected?.figNo : null} onCalloutClick={onCallout} />
-                  <p className="mt-2 text-xs text-foreground-muted">Click a number to highlight the matching part.</p>
+                  {activePlate.id && query.vehicle.modelId ? (
+                    <Link href={catalogueHref(query.vehicle.modelId)} className="mt-1 inline-block text-xs font-semibold text-brand-text hover:underline">
+                      Browse every plate for this bike
+                    </Link>
+                  ) : null}
                 </div>
                 <ol className="grid content-start gap-1 text-sm">
                   {[...activePlate.callouts]
@@ -189,8 +213,8 @@ export function CatalogView() {
                           onClick={() => onCallout(c)}
                           className={cn('flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-muted', selected?.partId === c.partId && 'bg-brand-tint')}
                         >
-                          <span className={cn('grid size-7 shrink-0 place-items-center rounded-full border-2 text-xs font-extrabold', c.inStock ? 'border-brand-text text-brand-text' : 'border-foreground-muted text-foreground-muted')}>
-                            {c.figNo}
+                          <span className={cn('grid h-7 min-w-7 shrink-0 place-items-center rounded-full border-2 px-1 text-xs font-extrabold', c.inStock ? 'border-brand-text text-brand-text' : 'border-foreground-muted text-foreground-muted')}>
+                            {figLabelOf(c)}
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block truncate font-semibold">{c.name}</span>
@@ -329,6 +353,7 @@ function CatalogVehicleBar({ vehicle, onClear }: { vehicle: VehicleFilter; onCle
       <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
         <AppIcon icon={Motorcycle} className="size-4" /> {label ? 'Change bike' : 'Select your bike'}
       </Button>
+      <CatalogueLink modelId={vehicle.modelId} />
       <VehiclePickerDialog open={open} onOpenChange={setOpen} />
     </div>
   );
@@ -352,8 +377,8 @@ function AssemblyLink({ active, onClick, label, count, slug }: { active: boolean
       className={cn('flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left text-sm transition', active ? 'bg-brand-tint font-bold text-brand-text' : 'font-medium hover:bg-muted')}
     >
       {slug ? <AppIcon icon={categoryIcon(slug)} className="size-5" /> : null}
-      <span className="min-w-0 flex-1 truncate">{label}</span>
-      {count !== undefined ? <span className={cn('text-xs', count === 0 ? 'text-hint' : 'text-foreground-muted')}>{count}</span> : null}
+      <span className="min-w-0 flex-1 leading-snug break-words">{label}</span>
+      {count !== undefined ? <span className={cn('shrink-0 text-xs tabular-nums', count === 0 ? 'text-hint' : 'text-foreground-muted')}>{count}</span> : null}
     </button>
   );
 }

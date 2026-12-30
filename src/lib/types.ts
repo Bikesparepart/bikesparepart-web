@@ -54,12 +54,102 @@ export interface PlateCallout {
   name: string;
   price: number;
   inStock: boolean;
+  /** Figure label as printed ("14A"); catalogue plates only. */
+  figLabel?: string;
+}
+
+/** Call-out position on a diagram, as fractions (0..1) of the image. */
+export interface Hotspot {
+  figNo: string;
+  x: number;
+  y: number;
 }
 
 export interface Plate {
   plateNo: string;
   plateTitle: string;
+  /** Parts on sale on this plate. */
   callouts: PlateCallout[];
+  /** Set for plates of a published parts catalogue (open with /catalogue/plates/:id). */
+  id?: string;
+  diagramUrl?: string | null;
+  thumbUrl?: string | null;
+  hotspots?: Hotspot[];
+  itemCount?: number;
+}
+
+// ── Parts catalogues (exploded-view plates) ───────────────────────────────
+export interface CatalogueDocumentRef {
+  id: string;
+  title: string;
+  docNo: string | null;
+  revision: string | null;
+  publishedAt: string | null;
+}
+
+export interface CatalogueModelRef {
+  id: string;
+  name: string;
+  brand: PartRef;
+}
+
+export interface PlateCard {
+  id: string;
+  plateNo: string;
+  title: string;
+  category: PartRef | null;
+  thumbUrl: string | null;
+  itemCount: number;
+  availableCount: number;
+}
+
+export interface ModelCatalogue {
+  model: CatalogueModelRef;
+  /** Null when the model has no published catalogue. */
+  document: CatalogueDocumentRef | null;
+  plates: PlateCard[];
+}
+
+export interface PlateRow {
+  id: string;
+  figNo: string;
+  partNumber: string;
+  description: string;
+  quantity: string;
+  remarks: string | null;
+  /** The product when it is on sale; null when listed but not yet available. */
+  part: PartSummary | null;
+}
+
+export interface PlateLink {
+  id: string;
+  plateNo: string;
+  title: string;
+}
+
+export interface PlateDetail {
+  id: string;
+  plateNo: string;
+  title: string;
+  category: PartRef | null;
+  model: CatalogueModelRef;
+  document: CatalogueDocumentRef;
+  diagram: { url: string; width: number | null; height: number | null } | null;
+  thumbUrl: string | null;
+  hotspots: Hotspot[];
+  rows: PlateRow[];
+  previous: PlateLink | null;
+  next: PlateLink | null;
+}
+
+export interface PartPlateRef {
+  plateId: string;
+  plateNo: string;
+  title: string;
+  figNo: string;
+  modelId: string;
+  modelName: string;
+  thumbUrl: string | null;
 }
 
 export type QualityGrade = 'OEM' | 'AFTERMARKET';
@@ -110,6 +200,8 @@ export interface PartDetail extends PartSummary {
   description: string | null;
   compatibleModels: CompatibleModel[];
   fitment: FitmentResult | null;
+  /** Published catalogue plates the part appears on. */
+  plates?: PartPlateRef[];
 }
 
 export type PromotionType = 'PERCENTAGE_OFF' | 'FIXED_OFF' | 'BUY_X_GET_Y' | 'FREE_SHIPPING' | 'FEATURED';

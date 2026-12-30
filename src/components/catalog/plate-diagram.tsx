@@ -1,50 +1,51 @@
 'use client';
 
-import { calloutPosition } from '@/lib/catalog';
+import { TreeStructure } from '@phosphor-icons/react/ssr';
+import { ExplodedView } from '@/components/catalog/exploded-view';
+import { AppIcon } from '@/components/ui/icon';
 import { formatCurrency } from '@/lib/format';
 import type { Plate, PlateCallout } from '@/lib/types';
-import { cn } from '@/lib/utils';
+
+/** Printed figure label of a call-out ("14A"), falling back to its number. */
+export const figLabelOf = (callout: PlateCallout) => callout.figLabel ?? String(callout.figNo);
 
 /**
- * Interactive plate diagram with numbered call-outs. Only an original
- * placeholder schematic ships: manufacturer exploded views are copyrighted
- * and need a licence. Register licensed artwork per plate in PLATE_ARTWORK.
+ * Exploded-view diagram of a plate with numbered call-outs, from the
+ * published parts catalogue. Plates without a diagram show a compact
+ * placeholder: the parts list beside it still works.
  */
-const PLATE_ARTWORK: Record<string, { src: string; positions?: Record<number, { x: number; y: number }> }> = {};
-const PLACEHOLDER = '/images/diagram_placeholder.svg';
+export function PlateDiagram({ plate, selectedFig, onCalloutClick }: { plate: Plate; selectedFig?: string | null; onCalloutClick: (callout: PlateCallout) => void }) {
+  if (!plate.diagramUrl) {
+    return (
+      <div className="grid aspect-[4/3] w-full place-items-center rounded-2xl border border-dashed border-border bg-muted/40 p-6 text-center">
+        <div>
+          <AppIcon icon={TreeStructure} className="mx-auto size-10 text-foreground-muted" />
+          <p className="mt-2 text-sm font-semibold text-foreground-muted">Diagram coming soon</p>
+          <p className="mt-1 text-xs text-foreground-muted">Pick a part from the list.</p>
+        </div>
+      </div>
+    );
+  }
 
-export function PlateDiagram({ plate, selectedFigNo, onCalloutClick }: { plate: Plate; selectedFigNo?: number | null; onCalloutClick: (callout: PlateCallout) => void }) {
-  const artwork = PLATE_ARTWORK[plate.plateNo];
-  const callouts = [...plate.callouts].sort((a, b) => a.figNo - b.figNo);
+  const byFig = new Map<string, PlateCallout>();
+  for (const callout of plate.callouts) if (!byFig.has(figLabelOf(callout))) byFig.set(figLabelOf(callout), callout);
+
   return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-border bg-surface">
-      <img src={artwork?.src ?? PLACEHOLDER} alt={`Plate ${plate.plateNo} diagram`} className="absolute inset-0 size-full object-contain p-10 dark:opacity-80" />
-      {callouts.map((callout, index) => {
-        const position = artwork?.positions?.[callout.figNo] ?? calloutPosition(index, callouts.length);
-        const selected = callout.figNo === selectedFigNo;
-        return (
-          <button
-            key={`${callout.figNo}-${callout.partId}`}
-            type="button"
-            onClick={() => onCalloutClick(callout)}
-            title={`${callout.figNo}. ${callout.name} · ${formatCurrency(callout.price)}${callout.inStock ? '' : ' · Out of stock'}`}
-            aria-label={`Figure ${callout.figNo}, ${callout.name}`}
-            aria-pressed={selected}
-            style={{ left: `${position.x * 100}%`, top: `${position.y * 100}%` }}
-            className={cn(
-              'absolute grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 text-sm font-extrabold shadow-card transition hover:scale-110',
-              !callout.inStock
-                ? 'border-foreground-muted bg-surface text-foreground-muted'
-                : selected
-                  ? 'border-brand bg-brand text-on-brand'
-                  : 'border-brand-text bg-surface text-brand-text',
-            )}
-          >
-            {callout.figNo}
-          </button>
-        );
-      })}
-      {!artwork ? <span className="absolute bottom-2 left-3 text-[0.6875rem] font-semibold text-foreground-muted">Illustrative diagram</span> : null}
-    </div>
+    <ExplodedView
+      src={plate.diagramUrl}
+      alt={`Plate ${plate.plateNo}: ${plate.plateTitle} exploded view`}
+      hotspots={plate.hotspots ?? []}
+      selectedFig={selectedFig}
+      pinInfo={(fig) => {
+        const callout = byFig.get(fig);
+        return callout
+          ? { label: `${fig}. ${callout.name} · ${formatCurrency(callout.price)}${callout.inStock ? '' : ' · Out of stock'}`, available: true }
+          : { label: `Figure ${fig}: not sold online yet`, available: false };
+      }}
+      onSelect={(fig) => {
+        const callout = byFig.get(fig);
+        if (callout) onCalloutClick(callout);
+      }}
+    />
   );
 }

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { brandInitials, calloutPosition, catalogHref, parseCatalogQuery, partHref, partIllustration, partsApiParams } from '@/lib/catalog';
+import { brandInitials, catalogHref, catalogueHref, parseCatalogQuery, partHref, partIllustration, partsApiParams, plateHref } from '@/lib/catalog';
 import { isProtectedPath, safeNextPath, supportEmailHref, supportPhoneHref } from '@/lib/constants';
 import { discountPercent, formatCc, formatCurrency, formatMobile, plural } from '@/lib/format';
 import { secondsUntilExpiry } from '@/lib/session';
-import { addressSchema, loginSchema, normalizeIndianMobile, signupSchema } from '@/lib/validation';
+import { addressSchema, digitsOnly, loginSchema, normalizeIndianMobile, signupSchema } from '@/lib/validation';
 
 const BRAND = '11111111-1111-4111-8111-111111111111';
 const MODEL = '22222222-2222-4222-8222-222222222222';
@@ -44,6 +44,53 @@ describe('form schemas', () => {
     expect(addressSchema.safeParse(address).success).toBe(true);
     expect(addressSchema.safeParse({ ...address, pincode: '060001' }).success).toBe(false);
     expect(addressSchema.safeParse({ ...address, line1: 'ab' }).success).toBe(false);
+  });
+
+  it('validates each address field', () => {
+    const address = { fullName: 'Ravi', mobileNumber: '9876543210', line1: '12-4, MG Road', line2: '', city: 'Bengaluru', state: 'Karnataka', pincode: '560001' };
+    const errorFor = (changes: Partial<typeof address>) => {
+      const result = addressSchema.safeParse({ ...address, ...changes });
+      return result.success ? null : result.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`);
+    };
+    expect(errorFor({})).toBeNull();
+    // House / street
+    expect(errorFor({ line1: '' })?.[0]).toMatch(/^line1: House \/ shop and street are required/);
+    expect(errorFor({ line1: '12-4' })?.[0]).toMatch(/^line1:/);
+    expect(errorFor({ line1: '123456' })?.[0]).toMatch(/^line1: Add the street/);
+    expect(errorFor({ line1: '12 MG Road <script>' })?.[0]).toMatch(/^line1: Use letters/);
+    expect(errorFor({ line1: 'Flat 4B, #12/3 (Opp. Temple)' })).toBeNull();
+    expect(addressSchema.safeParse({ ...address, line1: '  12   MG   Road ' }).data?.line1).toBe('12 MG Road');
+    // Landmark (optional)
+    expect(errorFor({ line2: '   ' })).toBeNull();
+    expect(errorFor({ line2: '12' })?.[0]).toMatch(/^line2:/);
+    expect(errorFor({ line2: 'Near Bus Stand' })).toBeNull();
+    // City
+    expect(errorFor({ city: '' })?.[0]).toBe('city: City is required');
+    expect(errorFor({ city: 'Bengaluru 560001' })?.[0]).toMatch(/^city: City can contain letters/);
+    expect(errorFor({ city: 'B' })?.[0]).toBe('city: Enter a valid city name');
+    expect(errorFor({ city: "Navi Mumbai" })).toBeNull();
+    // State
+    expect(errorFor({ state: '' })?.[0]).toBe('state: Select your state');
+    expect(errorFor({ state: 'Karnatka' })?.[0]).toBe('state: Select a state from the list');
+    // PIN code
+    expect(errorFor({ pincode: '' })?.[0]).toBe('pincode: PIN code is required');
+    expect(errorFor({ pincode: '56001' })?.[0]).toBe('pincode: PIN code must be 6 digits');
+    expect(errorFor({ pincode: '060001' })?.[0]).toBe('pincode: PIN code cannot start with 0');
+    expect(errorFor({ pincode: '56000a' })?.[0]).toBe('pincode: PIN code can contain digits only');
+    expect(errorFor({ pincode: '560 001' })).toBeNull();
+    // PIN must be in the state's postal zone (checked even while another field is invalid)
+    expect(errorFor({ pincode: '110001' })).toEqual(['pincode: This PIN code is not in the selected state']);
+    expect(errorFor({ pincode: '110001', city: '' })).toContain('pincode: This PIN code is not in the selected state');
+    expect(errorFor({ pincode: '110001', state: 'Delhi' })).toBeNull();
+    expect(errorFor({ pincode: '533464', state: 'Puducherry' })).toBeNull();
+    expect(errorFor({ pincode: '605001', state: 'Puducherry' })).toBeNull();
+    expect(errorFor({ pincode: '500001', state: 'Telangana' })).toBeNull();
+    expect(errorFor({ pincode: '900001' })).toBeNull();
+  });
+
+  it('keeps only digits in the PIN field', () => {
+    expect(digitsOnly('560 001')).toBe('560001');
+    expect(digitsOnly('56a00-1234')).toBe('560012');
   });
 });
 
@@ -106,10 +153,10 @@ describe('catalogue visuals', () => {
     expect(brandInitials('Bajaj')).toBe('Ba');
   });
 
-  it('places the first call-out at the top centre', () => {
-    const p = calloutPosition(0, 4);
-    expect(p.x).toBeCloseTo(0.5);
-    expect(p.y).toBeCloseTo(0.14);
+  it('links to catalogues and plates', () => {
+    expect(catalogueHref('m1')).toBe('/bikes/m1/catalogue');
+    expect(plateHref('p1')).toBe('/catalogue/plates/p1');
+    expect(plateHref('p1', '14A')).toBe('/catalogue/plates/p1?fig=14A');
   });
 });
 

@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { HeroBackdrop } from '@/components/brand/hero-backdrop';
 import { AssemblyGrid } from '@/components/catalog/assembly-grid';
 import { BrandBadge } from '@/components/catalog/brand-badge';
+import { CatalogueLink } from '@/components/catalog/catalogue-link';
 import { PartRail } from '@/components/catalog/part-rail';
 import { VehiclePickerTrigger } from '@/components/catalog/vehicle-picker';
 import { SearchBox } from '@/components/shell/search-box';
@@ -146,6 +147,7 @@ function MyBikeCard() {
               <AppIcon icon={MagnifyingGlass} className="size-5" /> Shop parts for {selected.model.name}
             </Link>
           ) : null}
+          {selected.model ? <CatalogueLink modelId={selected.model.id} size="md" className="mt-2 w-full" label="Browse exploded-view diagrams" /> : null}
         </Card>
       )}
     </VehiclePickerTrigger>

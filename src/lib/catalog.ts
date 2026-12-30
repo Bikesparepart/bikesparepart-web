@@ -169,10 +169,14 @@ export function partIllustration(name: string | undefined, categorySlug: string)
   return `/parts/${ILLUSTRATION_BY_CATEGORY[categorySlug] ?? 'generic'}.svg`;
 }
 
-/** Callout bubble position (fractions 0..1 of the diagram box), laid out around the edge. */
-export function calloutPosition(index: number, count: number): { x: number; y: number } {
-  const angle = -Math.PI / 2 + (2 * Math.PI * index) / Math.max(count, 1);
-  return { x: 0.5 + 0.38 * Math.cos(angle), y: 0.5 + 0.36 * Math.sin(angle) };
+/** A model's exploded-view catalogue. */
+export function catalogueHref(modelId: string): string {
+  return `/bikes/${modelId}/catalogue`;
+}
+
+/** One plate of a catalogue, optionally with a figure selected. */
+export function plateHref(plateId: string, figNo?: string): string {
+  return `/catalogue/plates/${plateId}${figNo ? `?fig=${encodeURIComponent(figNo)}` : ''}`;
 }
 
 /** Typographic initials used until licensed brand artwork is supplied. */

@@ -62,6 +62,10 @@ export const PAYMENT_METHODS: Record<PaymentMethod, string> = {
   GARAGE_CREDIT: 'Garage Credit',
 };
 
+/** Methods offered at checkout. Garage Credit is no longer offered; its label stays for past orders. */
+export const CHECKOUT_PAYMENT_METHODS = ['UPI', 'CARD', 'COD'] as const satisfies readonly PaymentMethod[];
+export type CheckoutPaymentMethod = (typeof CHECKOUT_PAYMENT_METHODS)[number];
+
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   PLACED: 'Order Placed',
   CONFIRMED: 'Confirmed',

@@ -17,7 +17,7 @@ import { useCartActions } from '@/hooks/use-cart';
 import { usePart } from '@/hooks/use-catalog';
 import { useVehicle } from '@/hooks/use-vehicle';
 import { errorMessage, isStatus } from '@/lib/api';
-import { catalogHref, type VehicleFilter } from '@/lib/catalog';
+import { catalogHref, plateHref, type VehicleFilter } from '@/lib/catalog';
 import { MAX_LINE_QUANTITY } from '@/lib/constants';
 import { formatCurrency } from '@/lib/format';
 import { recordRecentlyViewed } from '@/lib/stores';
@@ -193,6 +193,30 @@ function PartContent({ part, vehicle }: { part: PartDetail; vehicle: VehicleFilt
               </ul>
             )}
           </Section>
+
+          {part.plates && part.plates.length > 0 ? (
+            <Section title="In the parts catalogue">
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {part.plates.map((p) => (
+                  <li key={`${p.plateId}-${p.figNo}`}>
+                    <Link href={plateHref(p.plateId, p.figNo)} className="flex items-center gap-3 rounded-xl border border-border p-2 transition hover:border-brand hover:bg-brand-tint">
+                      <span className="relative size-14 shrink-0 overflow-hidden rounded-lg border border-border bg-white">
+                        {p.thumbUrl ? <img src={p.thumbUrl} alt="" loading="lazy" className="absolute inset-0 size-full object-contain" /> : null}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-bold">
+                          Plate {p.plateNo} · Fig. {p.figNo}
+                        </span>
+                        <span className="block truncate text-xs text-foreground-muted">
+                          {p.title} · {p.modelName}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          ) : null}
 
           {part.isSample ? (
             <Notice tone="warning" icon={Info} className="mt-4">

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { DropdownMenu } from 'radix-ui';
 import { useState } from 'react';
 import { BrandBadge } from '@/components/catalog/brand-badge';
+import { CatalogueLink } from '@/components/catalog/catalogue-link';
 import { BrandStrip, ModelVariantSelect } from '@/components/catalog/vehicle-selectors';
 import { PageContainer, PageTitle } from '@/components/shell/page-container';
 import { Button } from '@/components/ui/button';
@@ -122,6 +123,7 @@ function GarageBikeCard({ bike }: { bike: GarageBike }) {
       >
         <AppIcon icon={MagnifyingGlass} className="size-5" /> Shop parts for this bike
       </Button>
+      <CatalogueLink modelId={bike.modelId} size="md" className="mt-2 w-full" label="Exploded-view diagrams" />
       <ConfirmDialog
         open={confirm}
         onOpenChange={setConfirm}

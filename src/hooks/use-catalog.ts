@@ -3,7 +3,7 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { partsApiParams, vehicleToParams, type CatalogQuery, type VehicleFilter } from '@/lib/catalog';
-import type { Assembly, BikeModel, Brand, Paginated, PartDetail, PartSummary, Plate, Promotion } from '@/lib/types';
+import type { Assembly, BikeModel, Brand, ModelCatalogue, Paginated, PartDetail, PartSummary, Plate, PlateDetail, Promotion } from '@/lib/types';
 
 const CATALOG_STALE = 5 * 60_000;
 
@@ -89,5 +89,24 @@ export function usePromotions() {
     queryFn: () => api.get<Promotion[]>('promotions', { channel: 'WEB' }),
     staleTime: CATALOG_STALE,
     retry: false,
+  });
+}
+
+/** Published exploded-view catalogue of a bike model (`document` is null when there is none). */
+export function useModelCatalogue(modelId: string | undefined) {
+  return useQuery({
+    queryKey: ['catalogue', 'model', modelId],
+    queryFn: () => api.get<ModelCatalogue>(`models/${modelId}/catalogue`),
+    enabled: Boolean(modelId),
+    staleTime: CATALOG_STALE,
+  });
+}
+
+/** One plate: diagram, call-outs and its full parts table. */
+export function usePlate(plateId: string) {
+  return useQuery({
+    queryKey: ['catalogue', 'plate', plateId],
+    queryFn: () => api.get<PlateDetail>(`catalogue/plates/${plateId}`),
+    staleTime: 60_000,
   });
 }

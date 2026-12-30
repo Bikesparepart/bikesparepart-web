@@ -50,8 +50,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-white/10">
         <p className="mx-auto max-w-7xl px-4 py-5 text-xs text-on-inverse-muted sm:px-6">
-          © {new Date().getFullYear()} {APP_NAME}. Listings marked SAMPLE are illustrative: verify part numbers, fitment and prices against the manufacturer catalogue
-          before purchase. Brand badges and diagrams are original placeholders, not manufacturer artwork.
+          © {new Date().getFullYear()} {APP_NAME}. Exploded views and part numbers come from manufacturer parts catalogues; check the part number against your bike before ordering. Brand names and logos belong to their owners.
         </p>
       </div>
     </footer>

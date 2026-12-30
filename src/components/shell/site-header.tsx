@@ -7,6 +7,7 @@ import { AccountMenu } from '@/components/shell/account-menu';
 import { CartButton } from '@/components/shell/cart-button';
 import { Logo } from '@/components/shell/logo';
 import { SearchBox } from '@/components/shell/search-box';
+import { HoverLabel } from '@/components/ui/hover-label';
 import { AppIcon } from '@/components/ui/icon';
 import { useSession } from '@/hooks/use-session';
 import { cn } from '@/lib/utils';
@@ -43,12 +44,14 @@ export function SiteHeader() {
         </nav>
         <SearchBox className="ml-auto hidden max-w-md flex-1 md:block" />
         <div className="ml-auto flex items-center gap-1 md:ml-2">
-          <Link href="/wishlist" className="hidden size-10 place-items-center rounded-xl hover:bg-white/10 sm:grid" aria-label="Wishlist">
+          <Link href="/wishlist" className="group relative hidden size-10 place-items-center rounded-xl hover:bg-white/10 sm:grid" aria-label="Wishlist">
             <AppIcon icon={Heart} className="size-6" />
+            <HoverLabel>Wishlist</HoverLabel>
           </Link>
           {status === 'authenticated' ? (
-            <Link href="/orders" className="hidden size-10 place-items-center rounded-xl hover:bg-white/10 sm:grid" aria-label="My orders">
+            <Link href="/orders" className="group relative hidden size-10 place-items-center rounded-xl hover:bg-white/10 sm:grid" aria-label="My orders">
               <AppIcon icon={Receipt} className="size-6" />
+              <HoverLabel>My orders</HoverLabel>
             </Link>
           ) : null}
           <CartButton />
